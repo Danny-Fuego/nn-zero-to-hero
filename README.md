@@ -67,10 +67,11 @@ What I learned in the exercises:
 
 ```
 paqui
-hari
-kimri
-vidbi
+hevi
+kimru
+vadba
 mondin
+buda
 quintharlinga
 wajerogijaruni
 neranipichaihvin   <- 3 characters of context still forgets how long a name has been going
