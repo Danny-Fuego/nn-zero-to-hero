@@ -37,6 +37,45 @@ staripubutthi
 cogllurarochitahamponimittainjakadk   <- a bigram model has no memory of word length
 ```
 
+## 02 — MLP character model on world city names
+
+[`02_mlp_cities.ipynb`](02_mlp_cities.ipynb)
+
+Karpathy's makemore Part 2 (Bengio et al. 2003), on the same city names. Each prediction looks at the **previous 3 characters**: every character gets a learned embedding vector, the 3 embeddings are concatenated and passed through a tanh hidden layer of 200 neurons, then a softmax over the 27 tokens. The names are split 80/10/10 into train/dev/test **by name**, so dev loss measures how well the model handles city names it has never seen.
+
+### Results (dev-set loss, lower is better)
+
+| Model | Train | Dev |
+|---|---|---|
+| Uniform guessing (log 27) | 3.30 | 3.30 |
+| Bigram from 01 | 2.60 | — |
+| MLP: 2-dim embeddings, 100 hidden (whole dataset, no split) | 2.85 | — |
+| MLP: 10-dim embeddings, 200 hidden, 30k steps | 2.535 | 2.573 |
+| + **E02** fix the init (output layer scaled to ~0, loss at step 0: 17 → 3.30) | 2.432 | 2.489 |
+| + 60k steps instead of 30k | 2.423 | 2.484 |
+| + Kaiming init on the hidden layer (gain 5/3 ÷ √fan_in) | 2.396 | 2.447 |
+| + 20-dim embeddings | **2.369** | **2.429** |
+
+What I learned in the exercises:
+
+- **Initialization mattered more than training time.** Starting from random weights, the first loss was ~17: the network was *confidently wrong*, and the first few thousand steps were spent just undoing that. Making the output layer start near zero brings the step-0 loss to ln(27) ≈ 3.30 and the "hockey stick" disappears from the loss curve.
+- **Doubling the steps barely helped (−0.005)**, about the same as the run-to-run noise from random minibatches. The loss curve was already flat.
+- **Saturated tanh neurons were the real limit.** With unscaled weights, many hidden pre-activations land deep in tanh's flat region, where the gradient is ~0 and the neuron can't learn. Kaiming scaling keeps them near the useful range and was worth 4× more than doubling the steps.
+- **Bigger embeddings helped (−0.018)** without widening the train/dev gap (~0.06), so the model isn't memorizing yet.
+
+### Sample generated cities
+
+```
+paqui
+hari
+kimri
+vidbi
+mondin
+quintharlinga
+wajerogijaruni
+neranipichaihvin   <- 3 characters of context still forgets how long a name has been going
+```
+
 ### Next
 
-02: MLP (makemore Part 2). Goal: beat 2.60 on the same city dataset.
+03: activations, gradients and BatchNorm (makemore Part 3). Longer context (block_size 8) comes with the WaveNet-style model in Part 5.
